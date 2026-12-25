@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leeဘုတ်</title>
+<meta name="description" content="A Burmese keyboard that sends your messages ruder than you typed them.">
+<link rel="canonical" href="https://leeboard.ayoe.me/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FBF7EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#232326" media="(prefers-color-scheme: dark)">
+<!-- What a link to the page looks like when it is shared. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://leeboard.ayoe.me/">
+<meta property="og:title" content="Leeဘုတ်">
+<meta property="og:description" content="A Burmese keyboard that sends your messages ruder than you typed them.">
+<meta property="og:image" content="https://leeboard.ayoe.me/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Padauk:wght@400;700&display=swap">
+<script>
+// Everything that moves is switched on by this class. Without it, or without scripts at all,
+// the page is the finished drawing: nothing waits to be animated in.
+if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+  document.documentElement.classList.add('motion');
+}
+</script>
+<style>
+/* The page is a sheet of dotted notebook paper that somebody has been doodling on, as the app
+   is. Three colours do the work: ink, highlighter yellow and chilli red. Things that are
+   objects in the app (keys, chips, the phone, cards) get an ink outline and a hard shadow;
+   everything else is drawn straight on the paper.
+
+   Motion has five verbs, and nothing moves in any other way:
+     draw   a pen stroke appears along its length          (.draw)
+     land   a thing arrives, overshoots a little, settles  (.rv -> .in)
+     boil   a drawn line shivers, as hand-drawn film does  (.boil)
+     tape   the two strips of swaps run sideways           (.tape)
+     press  a key goes down onto its shadow                (.down) */
+:root {
+  --paper: #FBF7EC;
+  --dot: #DDD5C0;
+  --ink: #1B1B1F;
+  --ink-soft: #55524A;
+  --card: #FFFFFF;
+  --shadow: #1B1B1F;
+  --hi: #FFD23F;
+  --hi-ink: #1B1B1F;
+  --red: #E5231B;
+  --on-red: #FFFFFF;
+  --king: #1B1B1F;
+  --king-ink: #FBF7EC;
+
+  --hand: 'Gochi Hand', 'Padauk', 'Comic Sans MS', cursive, sans-serif;
+  --burmese: 'Padauk', 'Noto Sans Myanmar', 'Myanmar Text', sans-serif;
+
+  --r1: 14px 9px 13px 8px / 9px 13px 8px 14px;
+  --r2: 9px 14px 8px 13px / 13px 8px 14px 9px;
+  --r3: 12px 8px 11px 15px / 8px 15px 9px 12px;
+  --r-big: 26px 18px 24px 16px / 18px 24px 16px 26px;
+
+  --bounce: cubic-bezier(.2, 1.5, .4, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #232326; --dot: #3A3A41; --ink: #F4F1E8; --ink-soft: #B9B5A9;
+    --card: #303036; --shadow: #0A0A0B; --king: #0F0F11; --king-ink: #FBF7EC;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #232326; --dot: #3A3A41; --ink: #F4F1E8; --ink-soft: #B9B5A9;
+  --card: #303036; --shadow: #0A0A0B; --king: #0F0F11; --king-ink: #FBF7EC;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+.motion { scroll-behavior: smooth; }
+/* The tapes and the red band are wider than the window on purpose. */
+html { overflow-x: clip; }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+  background-size: 14px 14px;
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 19px;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+.page {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding-block: 20px 40px;
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 104px;
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2 { text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+b, strong { font-family: var(--burmese); font-weight: 700; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.my { font-family: var(--burmese); }
+html[lang="my"] p, html[lang="my"] li, html[lang="my"] dt, html[lang="my"] dd { line-height: 1.85; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* A strip that runs the full width of the window, out of the page's column. */
+.bleed { width: 100vw; margin-left: calc(50% - 50vw); }
+
+/* ---------- the five verbs ---------- */
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes land {
+  0% { opacity: 0; translate: 0 28px; scale: .94; }
+  60% { opacity: 1; translate: 0 -5px; scale: 1.015; }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes thump {
+  0% { opacity: 0; scale: 2.3; }
+  55% { opacity: 1; scale: .93; }
+  100% { opacity: 1; scale: 1; }
+}
+@keyframes boil { 0% { filter: url(#boil-a); } 34% { filter: url(#boil-b); } 67% { filter: url(#boil-c); } }
+@keyframes slide { to { transform: translateX(-50%); } }
+@keyframes bob { 50% { translate: 0 -9px; rotate: 7deg; } }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* A stroke that draws itself. The lengths are inherited by the path inside the <use>. */
+.motion .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.motion .in .draw, .motion .draw.in { animation: draw .5s ease-out both; animation-delay: var(--at, 0s); }
+/* A thing that lands when it scrolls into view. */
+.motion .rv { opacity: 0; }
+.motion .rv.in { animation: land .65s var(--bounce) both; animation-delay: calc(var(--i, 0) * 90ms); }
+.motion .boil { animation: boil .42s steps(1) infinite; }
+/* A stroke that does both draws once and then goes on shivering. */
+.motion .in .draw.boil { animation: draw .5s ease-out var(--at, 0s) both, boil .42s steps(1) infinite; }
+
+/* How far down the page the reader is, as a red line along the top. */
+.progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  @keyframes grow { from { scale: 0 1; } to { scale: 1 1; } }
+  .motion .progress {
+    display: block; position: fixed; z-index: 10; inset: 0 0 auto 0; height: 5px;
+    background: var(--red); border-radius: 0 0 6px 2px / 0 0 3px 5px; transform-origin: 0 0;
+    animation: grow linear both; animation-timeline: scroll(root);
+  }
+}
+
+/* ---------- top bar ---------- */
+.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 26px; text-decoration: none; line-height: 1.5; }
+.brand svg { width: 46px; height: 46px; flex: none; transition: rotate .25s var(--bounce); }
+.brand:hover svg { rotate: -14deg; }
+.top nav { margin-left: auto; display: flex; gap: 22px; font-size: 18px; }
+.top nav a { text-decoration: none; }
+.top nav a:hover { text-decoration: underline wavy var(--red); text-underline-offset: 0.4em; }
+.lang { display: flex; gap: 6px; }
+.lang button {
+  height: 34px; padding: 0 11px; cursor: pointer;
+  background: var(--card); color: var(--ink);
+  border: 2px solid var(--ink); border-radius: var(--r2);
+  font-family: var(--hand); font-size: 16px; line-height: 1;
+}
+.lang button[aria-pressed="true"] { background: var(--hi); color: var(--hi-ink); box-shadow: 2px 2px 0 var(--shadow); }
+@media (max-width: 680px) { .top nav { display: none; } .lang { margin-left: auto; } }
+
+/* ---------- hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 56px; align-items: center; }
+.pitch { display: flex; flex-direction: column; gap: 22px; min-width: 0; container-type: inline-size; }
+.hero h1 { font-family: var(--burmese); font-weight: 700; display: flex; flex-direction: column; align-items: flex-start; }
+.hero h1 .not { font-size: clamp(1.9rem, 4.4vw, 3rem); line-height: 1.6; rotate: -2deg; }
+/* The strike goes over the word: it is the denial, and should read as crossed out. */
+.struck { position: relative; }
+.struck svg { position: absolute; left: -4%; top: 30%; width: 108%; height: 46%; color: var(--red); stroke-width: 3.2px; --at: .55s; }
+.hero h1 .big {
+  position: relative; white-space: nowrap;
+  font-size: clamp(4.2rem, 25cqw, 9.6rem); line-height: 1.32; letter-spacing: -0.01em;
+  margin-top: -0.12em; padding-bottom: 0.2em;
+}
+.hero h1 .lee { font-family: var(--hand); font-weight: 400; font-size: 1.08em; }
+.hero h1 .under { position: absolute; left: -1%; bottom: 0; width: 102%; height: 0.2em; color: var(--red); --at: 1s; }
+.lede { font-size: clamp(1.45rem, 2.3vw, 1.8rem); line-height: 1.35; max-width: 22em; }
+.sub { color: var(--ink-soft); max-width: 30em; }
+.actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 6px; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 54px; padding: 6px 24px;
+  border: 2.5px solid var(--ink); border-radius: var(--r1);
+  box-shadow: 4px 5px 0 var(--shadow);
+  font-family: var(--hand); font-size: 1.35rem; line-height: 1.3; text-decoration: none; cursor: pointer;
+  transition: transform .12s, box-shadow .12s, rotate .25s var(--bounce);
+}
+.btn:hover { transform: translate(-1px, -2px); box-shadow: 5px 7px 0 var(--shadow); rotate: 1.5deg; }
+.btn:active { transform: translate(4px, 5px); box-shadow: 0 0 0 var(--shadow); }
+.btn.go { background: var(--red); color: var(--on-red); rotate: -1.5deg; }
+.btn.go:hover { rotate: -3deg; }
+.btn.plain { background: var(--card); color: var(--ink); border-radius: var(--r2); }
+
+/* The hero arrives in order: the denial, the strike through it, the name, its underline. */
+.motion .hero h1 .not, .motion .lede, .motion .sub, .motion .actions { opacity: 0; animation: land .65s var(--bounce) both; }
+.motion .hero h1 .not { animation-delay: .1s; }
+.motion .hero h1 .big { opacity: 0; animation: thump .55s var(--bounce) .6s both; transform-origin: 20% 60%; }
+.motion .lede { animation-delay: .95s; }
+.motion .sub { animation-delay: 1.05s; }
+.motion .actions { animation-delay: 1.15s; }
+.motion .hero h1 .draw { animation: draw .55s ease-out var(--at) both, boil .42s steps(1) infinite; }
+
+/* ---------- the demo phone ---------- */
+.demo { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.stage { position: relative; perspective: 900px; }
+.phone {
+  background: var(--paper);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+  background-size: 14px 14px;
+  border: 2.5px solid var(--ink); border-radius: var(--r-big);
+  box-shadow: 6px 8px 0 var(--shadow);
+  transform: rotate(1.5deg) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .25s ease-out;
+  overflow: hidden;
+}
+.motion .phone { animation: land .8s var(--bounce) .35s both; }
+.motion .phone.jolt { animation: jolt .32s ease-out; }
+@keyframes jolt { 25% { translate: -4px 2px; } 50% { translate: 4px -1px; } 75% { translate: -2px 1px; } }
+.chat { padding: 16px 14px 12px; display: flex; flex-direction: column; gap: 8px; border-bottom: 2px solid var(--ink); background: var(--card); }
+.chat small { font-size: 15px; color: var(--ink-soft); line-height: 1.2; }
+.field {
+  min-height: 52px; padding: 6px 12px; display: flex; align-items: center;
+  border: 2px solid var(--ink); border-radius: var(--r3);
+  font-family: var(--burmese); font-size: 22px; line-height: 1.7; white-space: pre-wrap;
+}
+.field .sw { display: inline-block; font-family: var(--hand); font-weight: 700; text-decoration: underline wavy var(--red); text-decoration-thickness: 2.5px; text-underline-offset: 0.38em; }
+.motion .field .sw { animation: thump .4s var(--bounce) both; }
+.caret { width: 2px; height: 1.2em; margin-left: 2px; background: var(--red); }
+.motion .caret { animation: blink 1s steps(2) infinite; }
+
+.kb { padding: 8px 5px 11px; display: flex; flex-direction: column; gap: 7px; }
+.bar { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 5px; }
+.bar[hidden] { display: none; }
+.bar .grow { flex: 1; }
+.bar .logo { width: 40px; height: 40px; flex: none; }
+.chip {
+  height: 32px; padding: 0 9px; display: inline-flex; align-items: center; gap: 6px;
+  background: var(--card); color: var(--ink);
+  border: 2px solid var(--ink); border-radius: 15px 10px 14px 9px / 10px 14px 9px 15px;
+  box-shadow: 2px 2px 0 var(--shadow);
+  font-family: var(--hand); font-size: 16px; line-height: 1; white-space: nowrap;
+}
+.chip.word { font-weight: 700; rotate: -1.5deg; }
+.chip.lvl { rotate: 1deg; }
+.chip svg { width: 34px; height: 12px; }
+/* The meter: one dot per level, coloured in up to the current one. */
+[data-level="0"] { --dot2: none; --dot3: none; }
+[data-level="1"] { --dot3: none; }
+.from { position: relative; padding: 0 4px; font-family: var(--burmese); font-size: 19px; line-height: 1.5; isolation: isolate; }
+.from svg { position: absolute; z-index: -1; left: -2px; top: 6px; width: calc(100% + 4px); height: 16px; color: var(--red); }
+.arrow { width: 34px; height: 16px; flex: none; }
+.to { position: relative; padding: 2px 12px; font-family: var(--hand); font-weight: 700; font-size: 20px; line-height: 1.5; }
+.to svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--red); }
+.motion #bar-swap .from svg { --at: .05s; }
+.motion #bar-swap .arrow { --at: .3s; }
+.motion #bar-swap .to svg { --at: .5s; }
+.undo {
+  height: 34px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  background: var(--hi); color: var(--hi-ink);
+  border: 2px solid var(--ink); border-radius: 15px 10px 14px 9px / 10px 14px 9px 15px;
+  box-shadow: 2px 3px 0 var(--shadow);
+  font-family: var(--hand); font-size: 17px; line-height: 1; rotate: -1.5deg;
+}
+.undo svg { width: 20px; height: 20px; }
+button.undo:hover svg { rotate: -40deg; transition: rotate .2s var(--bounce); }
+button.undo:active { transform: translate(2px, 3px); box-shadow: none; }
+.rows { display: flex; flex-direction: column; gap: 7px; }
+.row { display: flex; gap: 4px; }
+.key {
+  flex: 1 1 0; min-width: 0; height: 42px; display: flex; align-items: center; justify-content: center;
+  background: var(--card); color: var(--ink);
+  border: 2px solid var(--ink); box-shadow: 2px 3px 0 var(--shadow);
+  font-family: var(--burmese); font-size: 19px; line-height: 1;
+  transition: translate .06s, box-shadow .06s, background-color .2s;
+}
+.key.fn { background: var(--hi); color: var(--hi-ink); }
+.key.ret { background: var(--red); color: var(--on-red); }
+.key.hand { font-family: var(--hand); font-size: 16px; }
+.key svg { width: 22px; height: 22px; }
+.key.space { flex-direction: column; gap: 1px; line-height: 1.25; }
+.key.space svg { width: 60px; height: 7px; color: var(--red); }
+.key.down { translate: 2px 3px; box-shadow: 0 0 0 var(--shadow); background: var(--hi); color: var(--hi-ink); transition: none; }
+
+/* The sticker on the corner of the phone. */
+.sticker {
+  position: absolute; z-index: 2; top: -74px; right: -52px; width: 132px; height: 132px;
+  display: grid; place-items: center; rotate: 9deg; pointer-events: none;
+}
+.sticker svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sticker svg polygon { fill: var(--hi); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.sticker svg .cast { fill: var(--shadow); stroke: var(--shadow); }
+.sticker div { position: relative; display: flex; flex-direction: column; align-items: center; color: var(--hi-ink); text-align: center; }
+.sticker b { font-family: var(--hand); font-weight: 400; font-size: 46px; line-height: .9; }
+.sticker span { font-size: 13px; line-height: 1.1; max-width: 6.2em; }
+html[lang="my"] .sticker span { font-family: var(--burmese); font-size: 12px; line-height: 1.5; max-width: 7em; }
+.motion .sticker { opacity: 0; animation: thump .5s var(--bounce) 1.5s both, wag 5s ease-in-out 2s infinite; }
+@keyframes wag { 50% { rotate: -5deg; } }
+
+/* Loose marks around the phone. */
+.mark { position: absolute; z-index: 1; pointer-events: none; }
+.mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mark.star { color: var(--hi); }
+.mark.star svg { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.mark.zig { color: var(--red); }
+.m1 { width: 34px; height: 34px; left: -38px; top: 34px; }
+.m2 { width: 22px; height: 22px; left: -22px; bottom: 96px; }
+.m3 { width: 62px; height: 16px; right: -44px; bottom: 150px; rotate: -24deg; }
+.m4 { width: 26px; height: 26px; right: -34px; bottom: 30px; }
+.motion .mark { opacity: 0; animation: thump .45s var(--bounce) both, bob 4.6s ease-in-out infinite; }
+.motion .m1 { animation-delay: 1.6s, 2.1s; }
+.motion .m2 { animation-delay: 1.75s, 2.8s; animation-duration: .45s, 5.4s; }
+.motion .m3 { animation-delay: 1.9s, 2.4s; animation-duration: .45s, 6.2s; }
+.motion .m4 { animation-delay: 2.05s, 3.1s; animation-duration: .45s, 5s; }
+/* Sparks thrown off by a swap. */
+.spark { position: absolute; z-index: 3; width: 18px; height: 18px; pointer-events: none; color: var(--hi); animation: fly .7s ease-out both; }
+.spark:nth-child(odd) { color: var(--red); }
+.spark svg { display: block; width: 100%; height: 100%; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+@keyframes fly {
+  0% { opacity: 1; translate: 0 0; scale: .3; rotate: 0deg; }
+  70% { opacity: 1; }
+  100% { opacity: 0; translate: var(--dx) var(--dy); scale: 1.1; rotate: var(--turn); }
+}
+
+.tries { display: flex; flex-direction: column; gap: 8px; }
+.tries > span { font-size: 17px; color: var(--ink-soft); }
+.tries div { display: flex; flex-wrap: wrap; gap: 8px; }
+.tries button {
+  min-height: 42px; padding: 2px 13px; cursor: pointer;
+  background: var(--card); color: var(--ink);
+  border: 2px solid var(--ink); border-radius: var(--r2);
+  font-family: var(--burmese); font-size: 17px; line-height: 1.6;
+  transition: rotate .2s var(--bounce), box-shadow .12s;
+}
+.tries button:hover { rotate: -1.5deg; box-shadow: 2px 3px 0 var(--shadow); }
+.tries button[aria-pressed="true"] { background: var(--hi); color: var(--hi-ink); box-shadow: 2px 2px 0 var(--shadow); }
+.motion .tries { opacity: 0; animation: land .65s var(--bounce) 1.3s both; }
+
+/* Between a phone and a wide desktop there is no margin for the sticker to hang out into. */
+@media (max-width: 1260px) {
+  .sticker { right: -10px; }
+  .m3 { right: -14px; }
+  .m4 { right: -12px; }
+}
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 64px; }
+  .demo { max-width: 430px; width: 100%; margin: 0 auto; }
+  .sticker { right: 2px; top: -58px; width: 112px; height: 112px; }
+  .sticker b { font-size: 38px; }
+  .m1 { left: -6px; top: -40px; }
+  .m2, .m3 { display: none; }
+  .m4 { right: -4px; bottom: -34px; }
+}
+
+/* ---------- the two tapes ---------- */
+.tapes { display: flex; flex-direction: column; margin-block: -40px; padding-block: 30px; }
+.tape {
+  width: 106vw; margin-left: -3vw; overflow: hidden;
+  border-block: 2.5px solid var(--ink);
+  font-family: var(--burmese); font-size: clamp(1.25rem, 2.6vw, 1.75rem); line-height: 1.5;
+}
+.tape.a { background: var(--hi); color: var(--hi-ink); rotate: -2deg; box-shadow: 0 6px 0 var(--shadow); position: relative; z-index: 1; border-color: #1B1B1F; }
+.tape.b { background: var(--king); color: var(--king-ink); rotate: 1.6deg; margin-top: 2.2vw; border-color: var(--ink); }
+.track { display: flex; width: max-content; }
+.motion .track { animation: slide 46s linear infinite; }
+.motion .tape.b .track { animation-duration: 58s; animation-direction: reverse; }
+.motion .tape:not(.live) .track { animation-play-state: paused; }
+.motion .tape:hover .track { animation-play-state: paused; }
+.track ul { display: flex; align-items: center; flex: none; }
+.track li { display: flex; align-items: center; gap: 14px; padding: 10px 18px; white-space: nowrap; }
+.track s { text-decoration: line-through wavy var(--red); text-decoration-thickness: 3px; opacity: .75; }
+.track b { font-weight: 700; }
+.track .arrow { width: 40px; height: 19px; }
+.track .sep { width: 22px; height: 22px; margin-left: 18px; color: var(--red); }
+.tape.b .track .sep { color: var(--hi); }
+
+/* ---------- sections ---------- */
+section { display: flex; flex-direction: column; gap: 36px; scroll-margin-top: 28px; }
+h2 { font-family: var(--hand); font-weight: 400; font-size: clamp(2.4rem, 5vw, 3.4rem); line-height: 1.4; rotate: -1deg; transform-origin: 0 50%; }
+h2 span {
+  padding: 0 8px;
+  background: linear-gradient(transparent 52%, var(--hi) 52%, var(--hi) 92%, transparent 92%) no-repeat 0 0 / 100% 100%;
+}
+.motion h2.rv span { background-size: 0% 100%; transition: background-size .7s cubic-bezier(.6, 0, .2, 1) .25s; }
+.motion h2.rv.in span { background-size: 100% 100%; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) h2 span { color: var(--hi); background: none; padding: 0; } }
+:root[data-theme="dark"] h2 span { color: var(--hi); background: none; padding: 0; }
+h3 { font-family: var(--hand); font-weight: 400; font-size: 1.6rem; line-height: 1.35; }
+
+/* What it does: four cards, each with a small stage where the thing happens. */
+.does { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 38px; }
+.card {
+  min-width: 0; display: flex; flex-direction: column; gap: 10px; padding-bottom: 24px;
+  background: var(--card); border: 2.5px solid var(--ink); border-radius: var(--r-big);
+  box-shadow: 5px 7px 0 var(--shadow); overflow: hidden;
+  transition: transform .2s var(--bounce), box-shadow .2s;
+}
+.card:nth-child(4n+1) { rotate: -0.8deg; }
+.card:nth-child(4n+2) { rotate: 0.7deg; }
+.card:nth-child(4n+3) { rotate: 0.5deg; }
+.card:nth-child(4n+4) { rotate: -0.6deg; }
+.card:hover { transform: translate(-3px, -4px); box-shadow: 9px 12px 0 var(--shadow); }
+.card h3, .card p { padding-inline: 24px; }
+.card h3 { margin-top: 8px; }
+.card p { max-width: 31em; }
+.vig {
+  height: 132px; padding: 0 20px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  border-bottom: 2.5px solid var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.4px); background-size: 14px 14px;
+}
+.vig .from { font-size: 27px; }
+.vig .from svg { top: 10px; height: 22px; stroke-width: 2.6px; }
+.vig .arrow { width: 50px; height: 24px; }
+.vig .to { font-size: 30px; padding: 4px 18px; }
+.vig .chip { height: 40px; padding: 0 13px; font-size: 20px; }
+.vig .chip svg { width: 42px; height: 15px; }
+.vig .undo { height: 42px; padding: 0 14px; font-size: 21px; }
+.vig .undo svg { width: 24px; height: 24px; }
+/* While a card is on screen its stage plays on a loop. */
+.motion .card:not(.live) .vig * { animation-play-state: paused !important; }
+
+/* 1. The word is struck out, an arrow is drawn, the new word is ringed. */
+.motion .v-swap .from { animation: v-in 5s ease-out infinite both; }
+.motion .v-swap .from svg { stroke-dasharray: 1; animation: v-strike 5s ease-out infinite both; }
+.motion .v-swap .arrow { stroke-dasharray: 1; animation: v-arrow 5s ease-out infinite both; }
+.motion .v-swap .to { animation: v-word 5s var(--bounce) infinite both; }
+.motion .v-swap .to svg { stroke-dasharray: 1; animation: v-ring 5s ease-out infinite both; }
+@keyframes v-in { 0% { opacity: 0; } 6%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes v-strike { 0%, 16% { stroke-dashoffset: 1; } 28%, 100% { stroke-dashoffset: 0; } }
+@keyframes v-arrow { 0%, 30% { stroke-dashoffset: 1; opacity: 1; } 40%, 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes v-word { 0%, 41% { opacity: 0; scale: 2; } 48% { opacity: 1; scale: .92; } 52%, 92% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1; } }
+@keyframes v-ring { 0%, 52% { stroke-dashoffset: 1; } 64%, 100% { stroke-dashoffset: 0; } }
+
+/* 2. The swapped line, a press on undo, the typed line again. */
+.v-undo { gap: 16px; }
+.line { display: grid; font-family: var(--burmese); font-size: 24px; line-height: 1.7; }
+.line span { grid-area: 1 / 1; white-space: nowrap; }
+.line .was { visibility: hidden; }
+.line .sw { font-family: var(--hand); font-weight: 700; text-decoration: underline wavy var(--red); text-decoration-thickness: 2.5px; text-underline-offset: 0.36em; }
+.motion .v-undo .now { animation: v-now 5s steps(1) infinite both; }
+.motion .v-undo .was { visibility: visible; animation: v-was 5s var(--bounce) infinite both; }
+.motion .v-undo .undo { animation: v-press 5s ease-out infinite both; }
+.motion .v-undo .undo svg { animation: v-spin 5s var(--bounce) infinite both; }
+@keyframes v-now { 0% { opacity: 1; } 45% { opacity: 0; } }
+@keyframes v-was { 0%, 46% { opacity: 0; scale: .9; } 53%, 100% { opacity: 1; scale: 1; } }
+@keyframes v-press { 0%, 40% { translate: 0 0; box-shadow: 2px 3px 0 var(--shadow); } 43%, 47% { translate: 2px 3px; box-shadow: 0 0 0 var(--shadow); } 52%, 100% { translate: 0 0; box-shadow: 2px 3px 0 var(--shadow); } }
+@keyframes v-spin { 0%, 42% { rotate: 0deg; } 56%, 100% { rotate: -360deg; } }
+
+/* 3. The blackboard. */
+.v-king { background: var(--king); background-image: none; color: var(--king-ink); gap: 12px; font-family: var(--burmese); font-weight: 700; font-size: 22px; line-height: 1.5; }
+.v-king svg { width: 46px; height: 46px; rotate: -8deg; }
+.v-king em { font-family: var(--hand); font-style: normal; font-weight: 400; font-size: 24px; color: var(--hi); rotate: -4deg; }
+.motion .v-king svg { animation: v-crown 2.4s ease-in-out infinite; }
+.motion .v-king em { animation: v-streak 2.4s var(--bounce) infinite; }
+@keyframes v-crown { 0%, 100% { translate: 0 0; rotate: -8deg; } 30% { translate: 0 -11px; rotate: 6deg; } 55% { translate: 0 0; rotate: -12deg; } }
+@keyframes v-streak { 0%, 55%, 100% { scale: 1; } 65% { scale: 1.3; } }
+
+/* 4. The two controls, which work. */
+.v-dial { gap: 12px; }
+.v-dial button { cursor: pointer; transition: translate .08s, box-shadow .08s, background-color .15s; }
+.v-dial button:hover { translate: -1px -2px; box-shadow: 3px 4px 0 var(--shadow); }
+.v-dial button:active { translate: 2px 2px; box-shadow: 0 0 0 var(--shadow); }
+.v-dial .chip[aria-pressed="true"] { background: var(--hi); color: var(--hi-ink); }
+.v-dial .gap { width: 10px; }
+.motion .v-dial .lvl.tick { animation: v-tick .3s var(--bounce); }
+@keyframes v-tick { 40% { scale: 1.12; } }
+@media (max-width: 760px) { .does { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 440px) {
+  .v-dial { gap: 8px; }
+  .v-dial .gap { display: none; }
+  .vig .chip { height: 36px; padding: 0 10px; font-size: 18px; }
+  .vig .chip svg { width: 36px; height: 13px; }
+}
+
+/* Before you start: the warning, shouted. */
+.shout { background: var(--red); color: var(--on-red); border-block: 2.5px solid #1B1B1F; rotate: -1.2deg; box-shadow: 0 7px 0 var(--shadow); width: 106vw; margin-left: calc(50% - 53vw); }
+.shout p {
+  max-width: 1140px; margin: 0 auto; padding: clamp(26px, 5vw, 52px) max(26px, 4vw);
+  font-size: clamp(1.9rem, 5.2vw, 3.6rem); line-height: 1.25; text-wrap: balance;
+}
+html[lang="my"] .shout p { font-family: var(--burmese); font-weight: 700; font-size: clamp(1.6rem, 4.4vw, 3rem); line-height: 1.7; }
+.motion .shout.rv { opacity: 1; }
+.motion .shout.rv p { opacity: 0; }
+.motion .shout.rv.in { animation: none; }
+.motion .shout.rv.in p { animation: thump .6s var(--bounce) both; }
+
+.promise { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); gap: 56px; align-items: start; margin-top: 18px; }
+.ticks { display: flex; flex-direction: column; gap: 20px; }
+.ticks li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: start; max-width: 34em; font-size: 1.1rem; }
+.ticks svg { width: 34px; height: 34px; color: var(--red); margin-top: 1px; }
+.motion .ticks svg { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.motion .ticks li.in svg { animation: draw .45s ease-out both; animation-delay: calc(var(--i, 0) * 90ms + .25s); }
+.box {
+  background: var(--card); border: 2.5px solid var(--ink); border-radius: var(--r-big);
+  box-shadow: 5px 7px 0 var(--shadow); padding: 24px 26px; rotate: 1.2deg;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.spec { display: flex; flex-direction: column; gap: 10px; }
+.spec div { display: flex; align-items: baseline; gap: 8px; }
+.spec dt { min-width: 0; }
+.spec div::after { content: ""; order: 1; flex: 1; min-width: 12px; border-bottom: 2px dotted var(--ink-soft); transform: translateY(-4px); }
+.spec dd { order: 2; font-variant-numeric: tabular-nums; text-align: right; font-size: 1.25rem; line-height: 1.2; }
+.spec dd.loud { color: var(--red); font-size: 1.7rem; }
+.motion .box .spec div { opacity: 0; }
+.motion .box.in .spec div { animation: land .5s var(--bounce) both; animation-delay: calc(var(--n) * 70ms + .3s); }
+@media (max-width: 900px) { .promise { grid-template-columns: minmax(0, 1fr); } }
+
+/* Get it. */
+.get { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 56px; align-items: start; }
+.soon { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.stamp {
+  display: inline-flex; align-items: center; padding: 10px 26px;
+  color: var(--red); border: 4px double var(--red); border-radius: var(--r1);
+  font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.25; rotate: -5deg; text-transform: uppercase; letter-spacing: .04em;
+}
+html[lang="my"] .stamp { font-family: var(--burmese); font-weight: 700; letter-spacing: 0; line-height: 1.7; }
+.motion .stamp.rv.in { animation: thump .5s var(--bounce) both; }
+.steps { display: flex; flex-direction: column; gap: 26px; counter-reset: s; position: relative; }
+.steps::before {
+  content: ""; position: absolute; left: 21px; top: 24px; bottom: 30px; width: 3px;
+  background: repeating-linear-gradient(to bottom, var(--ink) 0 9px, transparent 9px 17px);
+}
+.steps li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 16px; counter-increment: s; position: relative; }
+.steps li::before {
+  content: counter(s); width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
+  background: var(--hi); color: var(--hi-ink); border: 2.5px solid var(--ink); border-radius: var(--r3);
+  box-shadow: 3px 4px 0 var(--shadow); font-size: 1.5rem; line-height: 1;
+}
+.steps li:nth-child(odd)::before { rotate: -4deg; }
+.steps li:nth-child(even)::before { rotate: 3deg; border-radius: var(--r1); }
+.steps p { color: var(--ink-soft); }
+@media (max-width: 900px) { .get { grid-template-columns: minmax(0, 1fr); } }
+
+/* The name once more, large, to end on. */
+.sign { display: flex; justify-content: center; margin-block: -20px -44px; pointer-events: none; }
+.sign span {
+  position: relative; white-space: nowrap;
+  font-family: var(--burmese); font-weight: 700; font-size: clamp(5rem, 24vw, 17rem); line-height: 1.35;
+  color: var(--hi); -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; rotate: -3deg;
+  filter: drop-shadow(7px 9px 0 var(--shadow));
+}
+.sign i { font-family: var(--hand); font-style: normal; font-weight: 400; font-size: 1.08em; }
+.sign svg { position: absolute; left: 4%; bottom: -0.04em; width: 92%; height: 0.16em; color: var(--red); -webkit-text-stroke: 0; }
+@media (max-width: 700px) { .sign span { -webkit-text-stroke-width: 5px; filter: drop-shadow(4px 5px 0 var(--shadow)); } }
+
+footer { border-top: 2.5px dashed var(--ink-soft); padding-top: 24px; display: flex; flex-direction: column; gap: 10px; font-size: 17px; color: var(--ink-soft); }
+footer p { max-width: 46em; }
+footer a:hover { text-decoration: underline wavy var(--red); text-underline-offset: 0.4em; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Three slightly different wobbles. Swapping between them makes a drawn line shiver. -->
+  <filter id="boil-a"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+  <filter id="boil-b"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+  <filter id="boil-c"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+
+  <symbol id="logo" viewBox="22.5 19 66 66"><g transform="rotate(-5 54 50.5)"><path transform="translate(3.5 4.5)" d="M41,27.5 C52,26.6 64,26.8 70,27.4 C76,28 79.4,31.5 79.2,38 C79,46 79.4,56 78.8,63 C78.3,69.5 74.5,72.8 68,73 C59,73.4 49,73.2 40,72.6 C33,72.2 29.4,68.5 29.2,62 C28.9,54 28.8,45 29.3,37 C29.7,30.8 34,28 41,27.5 Z" fill="#1B1B1F" stroke="#1B1B1F" stroke-width="3" stroke-linejoin="round"/><path d="M41,27.5 C52,26.6 64,26.8 70,27.4 C76,28 79.4,31.5 79.2,38 C79,46 79.4,56 78.8,63 C78.3,69.5 74.5,72.8 68,73 C59,73.4 49,73.2 40,72.6 C33,72.2 29.4,68.5 29.2,62 C28.9,54 28.8,45 29.3,37 C29.7,30.8 34,28 41,27.5 Z" fill="#FFFFFF" stroke="#1B1B1F" stroke-width="3" stroke-linejoin="round"/><path d="M46.56 57.27Q42.62 57.27 40.41 54.96Q38.19 52.65 38.19 48.5Q38.19 46.02 39.24 44.04Q40.3 42.05 42.2 40.89Q44.11 39.73 46.72 39.73Q50.31 39.73 52.43 41.53Q54.56 43.32 55.89 47.01Q56.76 49.43 57.58 50.79Q58.4 52.16 59.33 52.73Q60.26 53.3 61.44 53.3Q63.15 53.3 64.14 51.97Q65.13 50.64 65.13 48.5Q65.13 46.45 64.04 45.06Q62.96 43.66 60.94 43.66Q60.17 43.66 59.66 43.79Q59.15 43.91 58.5 44.16L56.88 40.72Q57.78 40.19 59.04 39.96Q60.29 39.73 61.44 39.73Q65.41 39.73 67.61 42.02Q69.81 44.31 69.81 48.5Q69.81 50.95 68.77 52.93Q67.73 54.92 65.84 56.08Q63.95 57.24 61.32 57.24Q57.72 57.24 55.52 55.38Q53.32 53.52 52.11 49.93Q51.3 47.51 50.47 46.16Q49.63 44.81 48.68 44.25Q47.74 43.7 46.56 43.7Q44.76 43.7 43.83 45.06Q42.9 46.42 42.9 48.5Q42.9 50.73 44.03 52.03Q45.16 53.34 47.06 53.34Q47.83 53.34 48.34 53.2Q48.85 53.06 49.54 52.84L51.12 56.28Q50.25 56.81 48.99 57.04Q47.74 57.27 46.56 57.27Z" fill="#1B1B1F"/><path d="M39.8,66.6 C42,63 44.5,69.4 47.4,65.8 S52.6,63.2 55.4,66.2 S61,68.6 64,65.4 S67.2,64.2 68.4,65" fill="none" stroke="#E5231B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></symbol>
+  <symbol id="scribble" viewBox="0 0 44 16" preserveAspectRatio="none"><path pathLength="1" d="M2 9 L12 4 L9 12 L22 5 L19 12.5 L32 4.5 L29 12 L42 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ring" viewBox="0 0 60 36" preserveAspectRatio="none"><path pathLength="1" d="M33 3.4 C46 2.6 57.4 8.6 56.8 18.6 C56.2 28.6 42 33.4 28 32.8 C14 32.2 2.8 27 3.4 17.4 C4 8.4 16 2.8 38 4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="arrow" viewBox="0 0 34 16"><path pathLength="1" d="M2 9.4 C9 5.8 18 11.6 30 7.8 M24.6 3.2 L30.4 7.7 L25.4 12.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="wave" viewBox="0 0 200 14" preserveAspectRatio="none"><path pathLength="1" d="M3 8 C10 1 20 13 30 7 S48 1 58 7 S76 13 86 7 S104 1 114 7 S132 13 142 7 S160 1 170 7 S188 12 197 5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M8.6 5.8 L4.4 10.2 L9.2 14.1 M4.9 10.1 C11 9.2 18.6 9.5 18.9 14.3 C19.1 18 14.2 18.7 10.4 18.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="dots" viewBox="0 0 34 12"><path d="M6 1.6 C9.2 1.3 10.6 4 10.2 6.4 C9.8 9.2 7 10.6 4.6 10 C2 9.4 1.2 6.6 2 4.4 C2.7 2.7 4.2 1.7 6 1.6 Z" fill="#E5231B" stroke="currentColor" stroke-width="1.5"/><path d="M17.2 1.7 C20.2 1.5 21.7 3.9 21.4 6.3 C21 9.1 18.4 10.5 16 10.1 C13.3 9.6 12.4 6.9 13.1 4.6 C13.7 2.8 15.3 1.8 17.2 1.7 Z" style="fill:var(--dot2, #E5231B)" stroke="currentColor" stroke-width="1.5"/><path d="M28.4 1.6 C31.4 1.5 32.8 3.8 32.5 6.2 C32.2 9 29.6 10.6 27.2 10.1 C24.5 9.5 23.6 6.8 24.4 4.5 C25 2.8 26.5 1.7 28.4 1.6 Z" style="fill:var(--dot3, #E5231B)" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path pathLength="1" d="M4.2 12.8 C6.4 14.6 8 16.6 9.6 19 C12.4 13.2 15.8 8.6 20.4 4.8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="crown" viewBox="0 0 24 24"><path d="M4.2 17.6 L3.3 7.7 L8.4 11.7 L12 5 L15.8 11.5 L20.7 7.5 L19.9 17.8 Z" fill="#FFD23F" stroke="#FBF7EC" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 1.6 C12.9 8 14.2 10 22.4 12 C14.2 13.6 12.9 16 12 22.4 C10.9 16 10 13.6 1.6 12 C10 10.4 10.9 8 12 1.6 Z" fill="currentColor"/></symbol>
+  <symbol id="zig" viewBox="0 0 62 16"><path d="M3 9 C8 2 13 14 19 8 S29 2 35 8 S45 14 51 7 S57 4 59 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="progress" aria-hidden="true"></div>
+
+<div class="page">
+
+<header class="top">
+  <a class="brand" href="#top" id="top"><svg role="img" aria-label=""><use href="#logo"/></svg><span>Lee<span class="my">ဘုတ်</span></span></a>
+  <nav>
+    <a href="#does" data-k="nav_does">What it does</a>
+    <a href="#before" data-k="nav_before">Before you start</a>
+    <a href="#get" data-k="nav_get">Get it</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" id="lang-en" aria-pressed="true">English</button>
+    <button type="button" id="lang-my" aria-pressed="false" class="my">မြန်မာ</button>
+  </div>
+</header>
+
+<main class="hero" data-screen-label="Hero">
+  <div class="pitch">
+    <h1 lang="my">
+      <span class="not"><span class="struck">ကီးဘုတ်<svg class="draw boil" aria-hidden="true"><use href="#scribble"/></svg></span> မဟုတ်တဲ့</span>
+      <span class="big"><span class="lee">Lee</span>ဘုတ်<svg class="under draw boil" aria-hidden="true"><use href="#wave"/></svg></span>
+    </h1>
+    <p class="lede" data-k="lede">A Burmese keyboard that sends your messages ruder than you typed them.</p>
+    <p class="sub" data-k="sub">It listens carefully to what you type, considers it, and sends something worse. It is a parody of Burmese keyboard apps. It is also a working keyboard.</p>
+    <div class="actions">
+      <a class="btn go" href="#get" data-k="cta">Get Leeဘုတ်</a>
+      <a class="btn plain" href="#does" data-k="cta2">See what it does</a>
+    </div>
+  </div>
+
+  <div class="demo">
+    <div class="stage" id="stage">
+      <span class="mark star m1" aria-hidden="true"><svg><use href="#star"/></svg></span>
+      <span class="mark star m2" aria-hidden="true"><svg><use href="#star"/></svg></span>
+      <span class="mark zig m3" aria-hidden="true"><svg><use href="#zig"/></svg></span>
+      <span class="mark star m4" aria-hidden="true"><svg><use href="#star"/></svg></span>
+      <div class="sticker">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <polygon class="cast" transform="translate(3 4)" points="50.0,2.4 58.6,12.3 71.0,6.4 74.0,19.9 87.6,20.0 85.3,33.0 95.8,39.6 89.5,50.0 95.7,60.4 85.4,67.1 86.7,79.3 74.0,80.1 70.7,93.1 59.0,89.3 50.0,97.1 41.4,87.9 29.0,93.5 24.7,81.7 12.3,80.0 14.6,67.0 2.1,60.9 11.6,50.0 2.4,39.1 14.9,33.1 13.1,20.6 25.9,19.8 29.4,7.2 41.0,10.8"/>
+          <polygon points="50.0,2.4 58.6,12.3 71.0,6.4 74.0,19.9 87.6,20.0 85.3,33.0 95.8,39.6 89.5,50.0 95.7,60.4 85.4,67.1 86.7,79.3 74.0,80.1 70.7,93.1 59.0,89.3 50.0,97.1 41.4,87.9 29.0,93.5 24.7,81.7 12.3,80.0 14.6,67.0 2.1,60.9 11.6,50.0 2.4,39.1 14.9,33.1 13.1,20.6 25.9,19.8 29.4,7.2 41.0,10.8"/>
+        </svg>
+        <div><b>0</b><span data-k="s_perm">Permissions asked for</span></div>
+      </div>
+      <div class="phone" id="phone">
+        <div class="chat">
+          <small><span data-k="typed">You typed</span>: <span class="my" id="typed">ထမင်းစားမလား</span></small>
+          <div class="field" lang="my"><span id="field">လီးစားမလား</span><span class="caret" aria-hidden="true"></span></div>
+        </div>
+        <div class="kb">
+          <div class="bar" id="bar-swap">
+            <span class="from" lang="my"><span id="from">ထမင်း</span><svg class="draw" aria-hidden="true"><use href="#scribble"/></svg></span>
+            <svg class="arrow draw" aria-hidden="true"><use href="#arrow"/></svg>
+            <span class="to" lang="my"><span id="to">လီး</span><svg class="draw" aria-hidden="true"><use href="#ring"/></svg></span>
+            <span class="grow"></span>
+            <button type="button" class="undo" id="undo-key"><svg aria-hidden="true"><use href="#undo"/></svg><span data-k="undo">undo</span></button>
+          </div>
+          <div class="bar" id="bar-idle" hidden>
+            <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+            <span class="chip lvl" data-level="1"><span class="lvl-name">Ruder</span><svg aria-hidden="true"><use href="#dots"/></svg></span>
+            <span class="chip word w" lang="my">လီး</span>
+          </div>
+          <div id="keys" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tries">
+      <span data-k="try">Try one. Then tap undo on the keyboard.</span>
+      <div id="tries"></div>
+    </div>
+    <p class="sr" id="status" aria-live="polite"></p>
+  </div>
+</main>
+
+<!-- Swaps the keyboard makes, straight from its dictionary. The page says the same things in
+     words further down, so the tapes are for looking at. -->
+<div class="tapes bleed" aria-hidden="true">
+  <div class="tape a" lang="my">
+    <div class="track">
+      <ul>
+        <li><s>ထမင်း</s><svg class="arrow"><use href="#arrow"/></svg><b>လီး</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>အစ်ကို</s><svg class="arrow"><use href="#arrow"/></svg><b>မေလိုး</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>ကား</s><svg class="arrow"><use href="#arrow"/></svg><b>လီး</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>အိုကေ</s><svg class="arrow"><use href="#arrow"/></svg><b>လီးပဲ</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>ဖုန်း</s><svg class="arrow"><use href="#arrow"/></svg><b>လီး</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>အစ်မ</s><svg class="arrow"><use href="#arrow"/></svg><b>ဖေလိုးမ</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>ပိုက်ဆံ</s><svg class="arrow"><use href="#arrow"/></svg><b>လီး</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>ဘာလဲ</s><svg class="arrow"><use href="#arrow"/></svg><b>လီးလား</b><svg class="sep"><use href="#star"/></svg></li>
+      </ul>
+    </div>
+  </div>
+  <div class="tape b" lang="my">
+    <div class="track">
+      <ul>
+        <li><s>နေကောင်းလား</s><svg class="arrow"><use href="#arrow"/></svg><b>သေတော့မှာလား</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>ဘာလုပ်နေတာလဲ</s><svg class="arrow"><use href="#arrow"/></svg><b>လီးလုပ်နေတာလား</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>မရဘူး</s><svg class="arrow"><use href="#arrow"/></svg><b>လီးမှမရဘူး</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>စားပြီးပြီလား</s><svg class="arrow"><use href="#arrow"/></svg><b>မျိုစို့ပြီးပြီလား</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>ဘယ်သူလဲ</s><svg class="arrow"><use href="#arrow"/></svg><b>ဘယ်မေလိုးလဲ</b><svg class="sep"><use href="#star"/></svg></li>
+        <li><s>တောင်းပန်ပါတယ်</s><svg class="arrow"><use href="#arrow"/></svg><b>မင်းမေလိုးလိုက်</b><svg class="sep"><use href="#star"/></svg></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<section id="does" data-screen-label="What it does">
+  <h2 class="rv"><span data-k="how_title">What it does</span></h2>
+  <ul class="does">
+    <li class="card rv">
+      <div class="vig v-swap" aria-hidden="true">
+        <span class="from">ထမင်း<svg><use href="#scribble"/></svg></span>
+        <svg class="arrow"><use href="#arrow"/></svg>
+        <span class="to"><span class="w">လီး</span><svg><use href="#ring"/></svg></span>
+      </div>
+      <h3 data-k="how_swap_title">It swaps your words</h3>
+      <p data-k="how_swap_body">Type <b>ထမင်းစားမလား</b> and it sends <b>လီးစားမလား</b>. Polite phrases and the names you call people get swapped too.</p>
+    </li>
+    <li class="card rv">
+      <div class="vig v-undo" aria-hidden="true">
+        <span class="line"><span class="now"><span class="sw w">လီး</span>စားမလား</span><span class="was">ထမင်းစားမလား</span></span>
+        <span class="undo"><svg><use href="#undo"/></svg><span data-k="undo">undo</span></span>
+      </div>
+      <h3 data-k="how_undo_title">Delete takes it back</h3>
+      <p data-k="how_undo_body">Press delete straight after a swap, or tap undo, and your own words come back.</p>
+    </li>
+    <li class="card rv">
+      <div class="vig v-king" aria-hidden="true"><svg><use href="#crown"/></svg>ရိုင်းလှချည်လား<em data-k="streak">Streak ×3</em></div>
+      <h3 data-k="how_king_title">Swear first and you are king</h3>
+      <p data-k="how_king_body">Type a swear word yourself and Leeဘုတ် leaves the rest of that sentence alone.</p>
+    </li>
+    <li class="card rv">
+      <div class="vig v-dial">
+        <button type="button" class="chip lvl" id="level" data-level="1"><span class="lvl-name">Ruder</span><svg aria-hidden="true"><use href="#dots"/></svg></button>
+        <span class="gap"></span>
+        <button type="button" class="chip word" data-word="0" aria-pressed="true" lang="my">လီး</button>
+        <button type="button" class="chip word" data-word="1" aria-pressed="false" lang="my" style="rotate:1deg">ယီး</button>
+        <button type="button" class="chip word" data-word="2" aria-pressed="false" style="rotate:-0.5deg">lee</button>
+      </div>
+      <h3 data-k="how_dial_title">You set how rude</h3>
+      <p data-k="how_dial_body">Three levels: Rude, Ruder and <b>လီးဘုတ်</b>. Three spellings: <b>လီး</b>, <b>ယီး</b> or lee.</p>
+    </li>
+  </ul>
+</section>
+
+<section id="before" data-screen-label="Before you start">
+  <h2 class="rv"><span data-k="promise_title">Before you start</span></h2>
+  <div class="shout rv"><p data-k="consent">Leeဘုတ် will change what you type. This is the feature.</p></div>
+  <div class="promise">
+    <ul class="ticks">
+      <li class="rv"><svg aria-hidden="true"><use href="#tick"/></svg><span data-k="p_fields">It stays out of passwords, email addresses, numbers and web addresses.</span></li>
+      <li class="rv"><svg aria-hidden="true"><use href="#tick"/></svg><span data-k="p_offline">It cannot go online. The app has no internet permission, so nothing you type leaves your phone.</span></li>
+      <li class="rv"><svg aria-hidden="true"><use href="#tick"/></svg><span data-k="p_pause">The pause button stops the swapping, for when you are talking to your boss.</span></li>
+      <li class="rv"><svg aria-hidden="true"><use href="#tick"/></svg><span data-k="p_joke">It is a joke. Keep it away from anyone a rude word would really hurt.</span></li>
+    </ul>
+    <div class="box rv">
+      <h3 data-k="box_title">In the box</h3>
+      <dl class="spec">
+        <div><dt data-k="s_kb">Keyboards included</dt><dd>1</dd></div>
+        <div><dt data-k="s_theme">Themes, light and dark</dt><dd>2</dd></div>
+        <div><dt data-k="s_level">Levels of rude</dt><dd>3</dd></div>
+        <div><dt data-k="s_spell">Spellings of the word</dt><dd>3</dd></div>
+        <div><dt data-k="s_noun">Nouns it can ruin</dt><dd class="loud" id="nouns">4,775</dd></div>
+        <div><dt data-k="s_perm">Permissions asked for</dt><dd>0</dd></div>
+        <div><dt data-k="s_calc">Calculator</dt><dd data-k="s_calc_v">not added</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="get" data-screen-label="Get it">
+  <h2 class="rv"><span data-k="get_title">Get it</span></h2>
+  <div class="get">
+    <div class="soon">
+      <span class="stamp rv" data-k="soon">APK coming soon</span>
+      <p class="rv" data-k="soon_body">Leeဘုတ် is not on Google Play yet. The download will be linked here when there is one. Android only.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:22px;min-width:0">
+      <h3 class="rv" data-k="then">Once it is installed</h3>
+      <ol class="steps">
+        <li class="rv"><div><h3 data-k="st1">Enable Leeဘုတ်</h3><p data-k="st1b">Android warns you about every keyboard you add. That is normal.</p></div></li>
+        <li class="rv"><div><h3 data-k="st2">Make it your keyboard</h3><p data-k="st2b">Pick Leeဘုတ် from the list. You can switch back at any time.</p></div></li>
+        <li class="rv"><div><h3 data-k="st3">Type something polite</h3><p data-k="st3b"><b>ထမင်းစားမလား</b> is a good start.</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<div class="sign rv" aria-hidden="true"><span lang="my"><i>Lee</i>ဘုတ်<svg class="draw boil" style="--at:.35s"><use href="#wave"/></svg></span></div>
+
+<footer>
+  <p data-k="f1">Profanity is welcome. Slurs aimed at ethnicity, religion, gender or disability are not, so Leeဘုတ် stays a joke about swearing.</p>
+  <p data-k="f2">Most of the noun list comes from the Burmese entries of Wiktionary, by way of kaikki.org, under CC BY-SA 4.0. The fonts are Padauk and Gochi Hand, both under the SIL Open Font License.</p>
+  <p><a href="privacy.html" data-k="f3">Privacy policy</a></p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var motion = root.classList.contains('motion');
+  var $ = function (id) { return document.getElementById(id); };
+  var all = function (sel, from) { return Array.prototype.slice.call((from || document).querySelectorAll(sel)); };
+
+  // ----- keyboard keys -----
+  var radii = ['var(--r1)', 'var(--r2)', 'var(--r3)'];
+  var rots = [-1.4, 0.8, -0.5, 1.3, -0.9, 0.4, 1.1, -1.2, 0.6, -0.3];
+  function key(c, i, off, cls, flex, name) {
+    var size = c === 'ဪ' ? 'font-size:13px;' : '';
+    return '<span class="key ' + (cls || '') + '" data-c="' + (name || c) + '" style="' + size + (flex ? 'flex-grow:' + flex + ';' : '') +
+      'border-radius:' + radii[(i + off) % 3] + ';rotate:' + rots[(i * 3 + off) % 10] + 'deg">' + c + '</span>';
+  }
+  function row(line, off, before, after) {
+    return '<div class="row">' + (before || '') +
+      line.split(' ').map(function (c, i) { return key(c, i, off); }).join('') + (after || '') + '</div>';
+  }
+  var shift = '<svg viewBox="0 0 24 24"><path d="M12 3.8 L4.4 12.4 L8.7 12 L8.5 19.7 L15.4 19.9 L15.2 12.1 L19.7 12.5 Z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var del = '<svg viewBox="0 0 24 24"><path d="M9.2 5.6 L20.1 5.3 L20.4 18.5 L9 18.8 L3.2 12.2 Z M11.9 9.4 L16.7 14.9 M16.9 9.2 L11.7 15.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ret = '<svg viewBox="0 0 24 24"><path d="M18.8 5.4 C19.3 9.8 19.2 13 17.8 13.6 L6.2 13.9 M9.9 9.5 L5.4 13.9 L10.1 18.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var squig = '<svg viewBox="0 0 60 7"><path d="M2 4.4 C5 0.6 8 7.4 12 3.6 S19 0.8 23 4.2 S31 6.8 36 3 S44 0.8 48 4 S55 6.4 58 2.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  $('keys').innerHTML =
+    '<div class="rows">' +
+    row('ဈ ဝ ဋ ုံ ော ဪ ရ ဂ ဟ ၏', 0) +
+    row('ဆ တ န မ အ ပ က င သ စ', 1) +
+    row('ေ ျ ိ ် ါ ့ ြ ု ူ း', 2) +
+    row('ဖ ထ ခ လ ဘ ည ာ ယ', 4, key(shift, 0, 0, 'fn', 0, 'shift'), key(del, 1, 0, 'fn', 0, 'delete')) +
+    '<div class="row">' + key('၁၂၃', 0, 0, 'fn', 1.5) + key('abc', 1, 0, 'hand', 1.2) +
+    key('<span>Lee<span class="my">ဘုတ်</span></span>' + squig, 2, 1, 'hand space', 5, ' ') +
+    key('။', 3, 2) + key(ret, 4, 0, 'ret', 1.5, 'return') + '</div></div>';
+  var keys = {};
+  all('.key', $('keys')).forEach(function (k) { keys[k.getAttribute('data-c')] = k; });
+  // A letter from the shifted layer shows as a press on the shift key.
+  function press(c, after) {
+    var k = keys[c] || keys.shift;
+    if (!k) return;
+    setTimeout(function () {
+      k.classList.add('down');
+      setTimeout(function () { k.classList.remove('down'); }, 130);
+    }, after);
+  }
+
+  // ----- the spelling and the level, as on the keyboard's two chips -----
+  var WORDS = ['လီး', 'ယီး', 'lee'], word = 0;
+  var LEVELS = { en: ['Rude', 'Ruder', 'လီးဘုတ်'], my: ['ရိုင်း', 'ပိုရိုင်း', 'လီးဘုတ်'] }, level = 1, lang = 'en';
+  function respell(s) { return s.split('လီး').join(WORDS[word]); }
+  all('.w').forEach(function (el) { el.setAttribute('data-w', el.textContent); });
+  function showLevel() {
+    all('.lvl').forEach(function (el) { el.setAttribute('data-level', level); });
+    all('.lvl-name').forEach(function (el) { el.textContent = respell(LEVELS[lang][level]); });
+  }
+  function showWord() {
+    all('.w').forEach(function (el) { el.textContent = respell(el.getAttribute('data-w')); });
+    all('[data-word]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-word') === word)); });
+    showLevel();
+    show(current, shown);
+  }
+  $('level').addEventListener('click', function () {
+    level = (level + 1) % 3;
+    showLevel();
+    this.classList.remove('tick'); void this.offsetWidth; this.classList.add('tick');
+  });
+  all('[data-word]').forEach(function (b) {
+    b.addEventListener('click', function () { word = +b.getAttribute('data-word'); showWord(); });
+  });
+
+  // ----- the demo: three swaps the real engine makes -----
+  var examples = [
+    { pre: '', from: 'ထမင်း', to: 'လီး', rest: 'စားမလား' },
+    { pre: '', from: 'ကား', to: 'လီး', rest: 'မောင်းနေတယ်' },
+    { pre: 'ဟုတ်ကဲ့ ', from: 'အစ်ကို', to: 'မေလိုး', rest: '' }
+  ];
+  var field = $('field'), phone = $('phone'), stage = $('stage');
+  var run = 0, current = examples[0], shown = true;
+  // The demo plays by itself until the reader touches it.
+  var auto = motion, onScreen = true, timer = 0;
+
+  function plain(ex) { return ex.pre + ex.from + ex.rest; }
+  function esc(s) { return s.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function clusters(s) {
+    if (window.Intl && Intl.Segmenter) {
+      return Array.from(new Intl.Segmenter('my', { granularity: 'grapheme' }).segment(s), function (x) { return x.segment; });
+    }
+    return Array.from(s);
+  }
+  function show(ex, swapped) {
+    shown = swapped;
+    $('typed').textContent = plain(ex);
+    field.innerHTML = swapped ? esc(ex.pre) + '<span class="sw">' + esc(respell(ex.to)) + '</span>' + esc(ex.rest) : esc(plain(ex));
+    $('from').textContent = ex.from;
+    $('to').textContent = respell(ex.to);
+    $('bar-swap').hidden = !swapped;
+    $('bar-idle').hidden = swapped;
+    // Showing the bar again draws its strokes again.
+    $('bar-swap').classList.toggle('in', swapped);
+  }
+  function sparks() {
+    var sw = field.querySelector('.sw');
+    if (!sw) return;
+    var at = sw.getBoundingClientRect(), box = stage.getBoundingClientRect();
+    for (var i = 0; i < 9; i++) {
+      var s = document.createElement('span'), turn = i / 9 * Math.PI * 2 + Math.random() * .5, far = 54 + Math.random() * 50;
+      s.className = 'spark';
+      s.innerHTML = '<svg><use href="#star"/></svg>';
+      s.style.left = (at.left + at.width / 2 - box.left - 9) + 'px';
+      s.style.top = (at.top + at.height / 2 - box.top - 9) + 'px';
+      s.style.setProperty('--dx', Math.cos(turn) * far + 'px');
+      s.style.setProperty('--dy', Math.sin(turn) * far * .8 + 'px');
+      s.style.setProperty('--turn', (Math.random() * 240 - 120) + 'deg');
+      s.addEventListener('animationend', function () { this.remove(); });
+      stage.appendChild(s);
+    }
+  }
+  function swap(ex) {
+    show(ex, true);
+    $('status').textContent = plain(ex) + ' → ' + ex.pre + respell(ex.to) + ex.rest;
+    if (!motion) return;
+    sparks();
+    phone.classList.remove('jolt'); void phone.offsetWidth; phone.classList.add('jolt');
+    next(3200);
+  }
+  function next(after) {
+    clearTimeout(timer);
+    if (!auto) return;
+    timer = setTimeout(function () {
+      if (!auto) return;
+      if (!onScreen || document.hidden) return next(1200);
+      play(examples[(examples.indexOf(current) + 1) % examples.length]);
+    }, after);
+  }
+  function play(ex) {
+    var mine = ++run;
+    current = ex;
+    all('button', $('tries')).forEach(function (b, i) { b.setAttribute('aria-pressed', String(examples[i] === ex)); });
+    if (!motion) { swap(ex); return; }
+    var parts = clusters(plain(ex)), n = 0;
+    show(ex, false);
+    field.textContent = '';
+    (function step() {
+      if (mine !== run) return;
+      if (n < parts.length) {
+        var part = parts[n++];
+        field.textContent += part;
+        Array.from(part).forEach(function (c, i) { press(c, i * 40); });
+        setTimeout(step, 105);
+        return;
+      }
+      setTimeout(function () { if (mine === run) swap(ex); }, 420);
+    })();
+  }
+  examples.forEach(function (ex, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'try-' + i; b.lang = 'my';
+    b.textContent = plain(ex);
+    b.setAttribute('aria-pressed', String(i === 0));
+    b.addEventListener('click', function () { auto = false; play(ex); });
+    $('tries').appendChild(b);
+  });
+  // Not 'undo': that id is the drawing of the arrow, and the button would never be found.
+  $('undo-key').addEventListener('click', function () {
+    auto = false; run++;
+    clearTimeout(timer);
+    press('delete', 0);
+    show(current, false);
+    $('status').textContent = plain(current);
+  });
+  $('bar-swap').classList.add('in');
+  if (motion) setTimeout(function () { play(examples[0]); }, 1900);
+
+  // ----- things that happen when they scroll into view -----
+  all('.ticks li, .steps li, .does .card').forEach(function (el) {
+    el.style.setProperty('--i', Array.prototype.indexOf.call(el.parentNode.children, el));
+  });
+  all('.spec div').forEach(function (el, i) { el.style.setProperty('--n', i); });
+  all('.track').forEach(function (t) {
+    // Two copies end to end, so the tape can run for ever without a seam.
+    t.appendChild(t.firstElementChild.cloneNode(true));
+  });
+  function count(el) {
+    var to = +el.textContent.replace(/\D/g, ''), began = 0;
+    function frame(now) {
+      began = began || now;
+      var t = Math.min(1, (now - began) / 1100), eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(to * eased).toLocaleString('en-US');
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    el.textContent = '0';
+    setTimeout(function () { requestAnimationFrame(frame); }, 650);
+  }
+  if (motion && 'IntersectionObserver' in window) {
+    var arrive = new IntersectionObserver(function (seen) {
+      seen.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        if (e.target.contains($('nouns'))) count($('nouns'));
+        arrive.unobserve(e.target);
+      });
+    }, { threshold: 0.25, rootMargin: '0px 0px -6% 0px' });
+    all('.rv').forEach(function (el) { arrive.observe(el); });
+    // Loops only run while they can be seen.
+    var live = new IntersectionObserver(function (seen) {
+      seen.forEach(function (e) {
+        if (e.target === stage) onScreen = e.isIntersecting; else e.target.classList.toggle('live', e.isIntersecting);
+      });
+    });
+    all('.card, .tape').forEach(function (el) { live.observe(el); });
+    live.observe(stage);
+  } else {
+    all('.rv').forEach(function (el) { el.classList.add('in'); });
+    all('.card, .tape').forEach(function (el) { el.classList.add('live'); });
+  }
+
+  // The phone leans a little towards the pointer.
+  if (motion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var hero = document.querySelector('.hero');
+    hero.addEventListener('pointermove', function (e) {
+      var box = stage.getBoundingClientRect();
+      var x = (e.clientX - box.left - box.width / 2) / box.width, y = (e.clientY - box.top - box.height / 2) / box.height;
+      phone.style.setProperty('--ry', Math.max(-1, Math.min(1, x)) * 7 + 'deg');
+      phone.style.setProperty('--rx', Math.max(-1, Math.min(1, y)) * -5 + 'deg');
+    });
+    hero.addEventListener('pointerleave', function () {
+      phone.style.setProperty('--ry', '0deg');
+      phone.style.setProperty('--rx', '0deg');
+    });
+  }
+
+  // ----- English / Burmese -----
+  var MY = {
+    nav_does: 'ဘာလုပ်ပေးလဲ', nav_before: 'မစခင်', nav_get: 'ရယူရန်',
+    lede: 'သင်ရိုက်တာထက် ပိုရိုင်းအောင် ပို့ပေးတဲ့ မြန်မာကီးဘုတ်။',
+    sub: 'သင်ရိုက်တာကို သေချာနားထောင်တယ်၊ စဉ်းစားတယ်၊ ပြီးတော့ ပိုဆိုးတာကို ပို့ပေးတယ်။ မြန်မာကီးဘုတ်အက်ပ်တွေကို သရော်ထားတာပါ။ တကယ်လည်း ရိုက်လို့ရတဲ့ ကီးဘုတ်ပါ။',
+    cta: 'Leeဘုတ် ယူမယ်', cta2: 'ဘာလုပ်ပေးလဲ ကြည့်မယ်',
+    typed: 'သင်ရိုက်တာ', undo: 'ပြန်ယူ', streak: 'ဆက်တိုက် ×3',
+    'try': 'တစ်ခုနှိပ်ကြည့်ပါ။ ပြီးရင် ကီးဘုတ်ပေါ်က ပြန်ယူ ကိုနှိပ်ပါ။',
+    how_title: 'ဘာလုပ်ပေးလဲ',
+    how_swap_title: 'စာလုံးတွေ လဲပေးတယ်',
+    how_swap_body: '<b>ထမင်းစားမလား</b> လို့ရိုက်ရင် <b>လီးစားမလား</b> လို့ ပို့ပေးတယ်။ ယဉ်ကျေးတဲ့စကားတွေနဲ့ လူခေါ်တဲ့အသုံးအနှုန်းတွေလည်း လဲပေးတယ်။',
+    how_undo_title: 'ဖျက်ခလုတ်နဲ့ ပြန်ယူလို့ရတယ်',
+    how_undo_body: 'လဲပြီးပြီးချင်း ဖျက်ခလုတ်နှိပ်ရင်၊ ဒါမှမဟုတ် ပြန်ယူ ကိုနှိပ်ရင် သင်ရိုက်ထားတဲ့စာ ပြန်ရတယ်။',
+    how_king_title: 'အရင်ဆဲရင် သင်က ဘုရင်',
+    how_king_body: 'ကိုယ်တိုင် ဆဲစကားရိုက်လိုက်ရင် အဲဒီဝါကျရဲ့ ကျန်တာကို Leeဘုတ် က မထိတော့ဘူး။',
+    how_dial_title: 'ဘယ်လောက်ရိုင်းမလဲ သင်ရွေး',
+    how_dial_body: 'အဆင့် သုံးဆင့် - ရိုင်း၊ ပိုရိုင်း၊ <b>လီးဘုတ်</b>။ စာလုံးပေါင်း သုံးမျိုး - <b>လီး</b>၊ <b>ယီး</b>၊ lee။',
+    promise_title: 'မစခင်',
+    consent: 'Leeဘုတ်က သင်ရိုက်သမျှအကုန် လီးဖြစ်အောင်ပြောင်းပေးပါတယ်။',
+    p_fields: 'အီးမေးလ်တွေ ၊ ပါ့စဝေါ့တွေ ၊ နံပါတ်တွေ ၊ ဝက်ဘ်လိပ်စာတွေကိုတော့ လီးဖြစ်အောင် မလုပ်ပေးပါဘူး။',
+    p_offline: 'အင်တာနက်ခွင့်ပြုချက် မလိုတဲ့အတွက် ဘာဒေတာမှ ဖုန်းအပြင်မရောက်ပါဘူး',
+    p_pause: 'Pause ခလုတ်နှိပ်လိုက်ရင် ရိုင်းတာရပ်ပေးပါတယ်။ မရိုင်းသင့်တဲ့ မေလိုးတွေကို မရိုင်းမိရအောင်။',
+    p_joke: 'ဟာသသက်သက် ရေးထားတဲ့ လီးဘုတ်လေးဖြစ်တဲ့အတွက် စိတ်ထိခိုက်တတ်တဲ့ မေလိုးတွေဆီ မပို့ပါနဲ့။',
+    box_title: 'ဘူးထဲမှာ ဘာပါလဲ',
+    s_kb: 'ပါတဲ့ကီးဘုတ်', s_theme: 'အလင်းနဲ့ အမှောင် ပုံစံ', s_level: 'ရိုင်းတဲ့အဆင့်',
+    s_spell: 'စာလုံးပေါင်း', s_noun: 'ဖျက်ဆီးပေးနိုင်တဲ့ နာမ်', s_perm: 'တောင်းတဲ့ ခွင့်ပြုချက်',
+    s_calc: 'ဂဏန်းတွက်စက်', s_calc_v: 'မထည့်ထားဘူး',
+    get_title: 'ရယူရန်',
+    soon: 'APK မကြာခင်လာမယ်',
+    soon_body: 'Leeဘုတ် ကို Google Play မှာ မတင်ရသေးဘူး။ ဒေါင်းလုဒ်လင့်ခ်ရရင် ဒီမှာတင်ပေးမယ်။ Android အတွက်ပဲ။',
+    then: 'ထည့်ပြီးရင်',
+    st1: 'Leeဘုတ် ကို ဖွင့်ပါ', st1b: 'ကီးဘုတ်အသစ်ထည့်တိုင်း Android က သတိပေးတတ်တယ်။ ပုံမှန်ပါပဲ။',
+    st2: 'သင့်ကီးဘုတ်အဖြစ် ရွေးပါ', st2b: 'စာရင်းထဲက Leeဘုတ် ကိုရွေးပါ။ အချိန်မရွေး ပြန်ပြောင်းလို့ရတယ်။',
+    st3: 'ယဉ်ယဉ်ကျေးကျေး တစ်ခုခုရိုက်ကြည့်ပါ', st3b: '<b>ထမင်းစားမလား</b> နဲ့ စလို့ကောင်းတယ်။',
+    f1: 'ဆဲစကားတော့ ကြိုဆိုတယ်။ လူမျိုး၊ ဘာသာ၊ ကျား/မ၊ မသန်စွမ်းမှုကို ထိခိုက်တဲ့စကားတော့ မပါဘူး။ Leeဘုတ် က ဆဲတာကို ဟာသလုပ်ထားတာပဲ ဖြစ်ချင်လို့ပါ။',
+    f2: 'နာမ်စာရင်းအများစုက Wiktionary ရဲ့ မြန်မာစာလုံးတွေကို kaikki.org ကနေယူထားတာပါ၊ CC BY-SA 4.0။ ဖောင့်တွေက Padauk နဲ့ Gochi Hand၊ နှစ်ခုလုံး SIL Open Font License။',
+    f3: 'ကိုယ်ရေးအချက်အလက် မူဝါဒ'
+  };
+  var nodes = all('[data-k]'), EN = nodes.map(function (el) { return el.innerHTML; });
+  function setLang(l) {
+    lang = l === 'my' ? 'my' : 'en';
+    nodes.forEach(function (el, i) {
+      var k = el.getAttribute('data-k');
+      el.innerHTML = lang === 'my' && MY[k] ? MY[k] : EN[i];
+    });
+    root.lang = lang;
+    $('lang-en').setAttribute('aria-pressed', String(lang !== 'my'));
+    $('lang-my').setAttribute('aria-pressed', String(lang === 'my'));
+    showLevel();
+    try { localStorage.setItem('lee-lang', lang); } catch (e) {}
+  }
+  $('lang-en').addEventListener('click', function () { setLang('en'); });
+  $('lang-my').addEventListener('click', function () { setLang('my'); });
+  var saved = null;
+  try { saved = localStorage.getItem('lee-lang'); } catch (e) {}
+  if (saved === 'my') setLang('my');
+})();
+</script>
+</body>
+</html>

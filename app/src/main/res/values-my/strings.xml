@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Leeဘုတ်</string>
+    <string name="ime_name">Leeဘုတ်</string>
+    <string name="subtype_burmese">မြန်မာ (Unicode)</string>
+    <string name="tagline">ကီးဘုတ် မဟုတ်တဲ့ Leeဘုတ်</string>
+
+    <string name="nav_back">နောက်သို့</string>
+    <string name="nav_progress">အဆင့် %1$d / %2$d</string>
+
+    <string name="intro_body">သင်ရိုက်တာထက် ပိုရိုင်းအောင် ပို့ပေးတဲ့ မြန်မာကီးဘုတ်။</string>
+    <string name="intro_demo_before">ထမင်း</string>
+    <string name="intro_demo_after">လီး</string>
+    <string name="intro_demo_description">ထမင်း က လီး ဖြစ်သွားတယ်</string>
+    <string name="intro_preview_description">Leeဘုတ် ကီးဘုတ် နမူနာပုံ</string>
+    <string name="intro_next">ပြပါဦး</string>
+
+    <string name="how_title">ဘာလုပ်ပေးလဲ</string>
+    <string name="how_swap_title">စာလုံးတွေ လဲပေးတယ်</string>
+    <string name="how_swap_body">ထမင်းစားမလား လို့ရိုက်ရင် လီးစားမလား လို့ ပို့ပေးတယ်။ ယဉ်ကျေးတဲ့စကားတွေနဲ့ လူခေါ်တဲ့အသုံးအနှုန်းတွေလည်း လဲပေးတယ်။</string>
+    <string name="how_undo_title">ဖျက်ခလုတ်နဲ့ ပြန်ယူလို့ရတယ်</string>
+    <string name="how_undo_body">လဲပြီးပြီးချင်း ဖျက်ခလုတ်နှိပ်ရင်၊ ဒါမှမဟုတ် ပြန်ယူ ကိုနှိပ်ရင် သင်ရိုက်ထားတဲ့စာ ပြန်ရတယ်။</string>
+    <string name="how_king_title">အရင်ဆဲရင် သင်က ဘုရင်</string>
+    <string name="how_king_body">ကိုယ်တိုင် ဆဲစကားရိုက်လိုက်ရင် အဲဒီဝါကျရဲ့ ကျန်တာကို Leeဘုတ် က မထိတော့ဘူး။</string>
+    <string name="how_dial_title">ဘယ်လောက်ရိုင်းမလဲ သင်ရွေး</string>
+    <string name="how_dial_body">အဆင့် သုံးဆင့် - ရိုင်း၊ ပိုရိုင်း၊ လီးဘုတ်။ စာလုံးပေါင်း သုံးမျိုး - လီး၊ ယီး၊ lee။</string>
+    <string name="how_next">ဆက်ပါ</string>
+
+    <string name="promise_title">မစခင်</string>
+    <string name="setup_consent">Leeဘုတ်က သင်ရိုက်သမျှအကုန် လီးဖြစ်အောင်ပြောင်းပေးပါတယ်။</string>
+    <string name="promise_offline">အင်တာနက်ခွင့်ပြုချက် မလိုတဲ့အတွက် ဘာဒေတာမှ ဖုန်းအပြင်မရောက်ပါဘူး</string>
+    <string name="promise_fields">အီးမေးလ်တွေ ၊ ပါ့စဝေါ့တွေ ၊ နံပါတ်တွေ ၊ ဝက်ဘ်လိပ်စာတွေကိုတော့ လီးဖြစ်အောင် မလုပ်ပေးပါဘူး။</string>
+    <string name="promise_pause">Pause ခလုတ်နှိပ်လိုက်ရင် ရိုင်းတာရပ်ပေးပါတယ်။ မရိုင်းသင့်တဲ့ မေလိုးတွေကို မရိုင်းမိရအောင်။</string>
+    <string name="promise_joke">ဟာသသက်သက် ရေးထားတဲ့ လီးဘုတ်လေးဖြစ်တဲ့အတွက် စိတ်ထိခိုက်တတ်တဲ့ မေလိုးတွေဆီ မပို့ပါနဲ့။</string>
+    <string name="promise_next">ပါမယ်</string>
+
+    <string name="setup_title">ဖွင့်မယ်</string>
+    <string name="setup_enable_title">၁။ Leeဘုတ် ကို ဖွင့်ပါ</string>
+    <string name="setup_enable_body">ကီးဘုတ်အသစ်ထည့်တိုင်း Android က သတိပေးတတ်တယ်။ ပုံမှန်ပါပဲ။</string>
+    <string name="setup_enable">ကီးဘုတ်ဆက်တင် ဖွင့်မယ်</string>
+    <string name="setup_switch_title">၂။ သင့်ကီးဘုတ်အဖြစ် ရွေးပါ</string>
+    <string name="setup_switch_body">စာရင်းထဲက Leeဘုတ် ကိုရွေးပါ။ အချိန်မရွေး ပြန်ပြောင်းလို့ရတယ်။</string>
+    <string name="setup_switch">ကီးဘုတ်ရွေးမယ်</string>
+    <string name="setup_done">ပြီးပြီ</string>
+    <string name="setup_next">စမ်းကြည့်မယ်</string>
+    <string name="setup_skip">နောက်မှလုပ်မယ်</string>
+
+    <string name="try_title">စမ်းကြည့်ပါ</string>
+    <string name="try_body">ယဉ်ယဉ်ကျေးကျေး တစ်ခုခုရိုက်ကြည့်ပါ။ ထမင်းစားမလား နဲ့ စလို့ကောင်းတယ်။</string>
+    <string name="setup_try_hint">ဒီမှာရိုက်ပါ</string>
+    <string name="try_tips_title">ကီးဘုတ်ပေါ်မှာ</string>
+    <string name="try_tip_level">ပထမအကွက်က ဘယ်လောက်ခဏခဏလဲမလဲ သတ်မှတ်တယ်။</string>
+    <string name="try_tip_word">ဒုတိယအကွက်က စာလုံးပေါင်း ရွေးတယ်။</string>
+    <string name="try_tip_pause">အစင်းနှစ်စင်းက ခဏရပ်ပေးတယ်။</string>
+    <string name="try_not_set">အခု Leeဘုတ် က သင့်ကီးဘုတ် မဟုတ်သေးဘူး။</string>
+    <string name="try_finish_setup">အပြီးသတ်မယ်</string>
+    <string name="try_done">ပြီးပြီ</string>
+    <string name="try_replay">မိတ်ဆက်ကို ပြန်ကြည့်မယ်</string>
+
+    <string name="level_rude">ရိုင်း</string>
+    <string name="level_ruder">ပိုရိုင်း</string>
+    <string name="kb_paused">ရပ်ထားတယ်။ ပုံမှန်ရိုက်နေတယ်။</string>
+    <string name="kb_undo">ပြန်ယူ</string>
+    <string name="kb_king_note">ပြင်ပေးစရာ မလိုဘူး။</string>
+    <string name="kb_streak">ဆက်တိုက် ×%1$d</string>
+    <string name="kb_shift">Shift</string>
+    <string name="kb_delete">ဖျက်</string>
+    <string name="kb_return">Enter</string>
+    <string name="kb_space">စပေ့စ်</string>
+    <string name="kb_pause">စာလုံးလဲတာ ခဏရပ်</string>
+    <string name="kb_resume">စာလုံးလဲတာ ပြန်စ</string>
+    <string name="kb_hide">ကီးဘုတ်ပိတ်</string>
+    <string name="kb_intensity">အဆင့် - %1$s</string>
+    <string name="kb_word">စာလုံးပေါင်း - %1$s</string>
+    <string name="kb_undo_swap">ပြန်ယူ - %1$s</string>
+    <string name="kb_king_mode">Leeဘုတ်၊ ဘုရင်မုဒ်</string>
+</resources>

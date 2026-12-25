@@ -1,0 +1,41 @@
+{
+  "address_terms": [
+    { "triggers": ["အကို", "အစ်ကို"], "replacement": "မေလိုး" },
+    { "triggers": ["ညီလေး"], "replacement": "မေလိုးလေး" },
+    { "triggers": ["ညီ"], "replacement": "မေလိုးလေး", "standalone": true },
+    { "triggers": ["အဘိုး", "အဖိုး"], "replacement": "မေလိုးကြီး" },
+    { "triggers": ["အဘ"], "replacement": "မေလိုးကြီး", "standalone": true },
+    { "triggers": ["အစ်မ", "ညီမ"], "replacement": "ဖေလိုးမ" },
+    { "triggers": ["အမ"], "replacement": "ဖေလိုးမ", "standalone": true }
+  ],
+  "fixed_phrases": [
+    { "triggers": ["ဟုတ်"], "replacement": "လီးပဲ", "standalone": true },
+    { "triggers": ["ဟုတ်ကဲ့"], "replacement": "လီးပဲ", "keep_before_address": true },
+    { "triggers": ["အိုကေ"], "replacement": "လီးပဲ" },
+    { "triggers": ["ရတယ်"], "replacement": "လီးပဲရမယ်", "standalone": true },
+    { "triggers": ["မရဘူး"], "replacement": "လီးမှမရဘူး" },
+    { "triggers": ["ဘာလဲ"], "replacement": "လီးလား" },
+    { "triggers": ["ဘာလုပ်နေတာလဲ", "ဘာလုပ်နေလဲ"], "replacement": "လီးလုပ်နေတာလား" },
+    { "triggers": ["ဘာဖြစ်လို့လဲ", "ဘာလို့လဲ", "ဘာဖြစ်နေတာလဲ"], "replacement": "လီးဖြစ်လို့လား" },
+    { "triggers": ["ဘယ်သူလဲ", "ဘယ်ကောင်လဲ"], "replacement": "ဘယ်မေလိုးလဲ" },
+    { "triggers": ["ဘယ်မှာလဲ"], "replacement": "လီးရောက်နေတာလား" },
+    { "triggers": ["ကျေးဇူးပါ", "ကျေးဇူးပဲ", "ကျေးဇူးတင်ပါတယ်"], "replacement": "မင်းစောက်ကျေးဇူး လီးမှမမေ့ဘူး" },
+    { "triggers": ["တောင်းပန်တယ်", "တောင်းပန်ပါတယ်"], "replacement": "မင်းမေလိုးလိုက်" },
+    { "triggers": ["စားပြီးပြီလား"], "replacement": "မျိုစို့ပြီးပြီလား" },
+    { "triggers": ["နေကောင်းလား"], "replacement": "သေတော့မှာလား" }
+  ],
+  "next_word_triggers": [
+    "မင်္ဂလာပါ",
+    "မွေးနေ့မှာပျော်ပါစေ",
+    "ဟက်ပီးဘတ်ဒေး",
+    "ဂုဏ်ယူပါတယ်",
+    "ကံကောင်းပါစေ",
+    "ဂရုစိုက်ပါ",
+    "ချစ်တယ်",
+    "လွမ်းတယ်"
+  ],
+  "suggestions": ["စောက်တောသား", "မေလိုး", "ဖေလိုးမ"],
+  "king_words": ["လီး", "မေလိုး", "ဖေလိုး", "စောက်"],
+  "protected_words": ["ဘုရား", "ဘုရားသခင်", "ဘုန်းကြီး", "တရား", "ဗလီ"],
+  "protected_exceptions": ["မတရားဘူး", "တရားဝင်", "တရားရုံး"]
+}

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Leeဘုတ်</string>
+    <string name="ime_name">Leeဘုတ်</string>
+    <string name="subtype_burmese">မြန်မာ (Unicode)</string>
+    <string name="tagline">ကီးဘုတ် မဟုတ်တဲ့ Leeဘုတ်</string>
+
+    <!-- Moving through the intro -->
+    <string name="nav_back">Back</string>
+    <string name="nav_progress">Step %1$d of %2$d</string>
+
+    <!-- 1. Intro -->
+    <string name="intro_body">A Burmese keyboard that sends your messages ruder than you typed them.</string>
+    <string name="intro_demo_before">ထမင်း</string>
+    <string name="intro_demo_after">လီး</string>
+    <string name="intro_demo_description">ထမင်း becomes လီး</string>
+    <string name="intro_preview_description">A preview of the Leeဘုတ် keyboard</string>
+    <string name="intro_next">Show me</string>
+
+    <!-- 2. What it does -->
+    <string name="how_title">What it does</string>
+    <string name="how_swap_title">It swaps your words</string>
+    <string name="how_swap_body">Type ထမင်းစားမလား and it sends လီးစားမလား. Polite phrases and the names you call people get swapped too.</string>
+    <string name="how_undo_title">Delete takes it back</string>
+    <string name="how_undo_body">Press delete straight after a swap, or tap undo, and your own words come back.</string>
+    <string name="how_king_title">Swear first and you are king</string>
+    <string name="how_king_body">Type a swear word yourself and Leeဘုတ် leaves the rest of that sentence alone.</string>
+    <string name="how_dial_title">You set how rude</string>
+    <string name="how_dial_body">Three levels: Rude, Ruder and လီးဘုတ်. Three spellings: လီး, ယီး or lee.</string>
+    <string name="how_next">Go on</string>
+
+    <!-- 3. Before you start -->
+    <string name="promise_title">Before you start</string>
+    <string name="setup_consent">Leeဘုတ် will change what you type. This is the feature.</string>
+    <string name="promise_offline">It cannot go online. The app has no internet permission, so nothing you type leaves your phone.</string>
+    <string name="promise_fields">It stays out of passwords, email addresses, numbers and web addresses.</string>
+    <string name="promise_pause">The pause button stops the swapping, for when you are talking to your boss.</string>
+    <string name="promise_joke">It is a joke. Keep it away from anyone a rude word would really hurt.</string>
+    <string name="promise_next">I\'m in</string>
+
+    <!-- 4. Turn it on -->
+    <string name="setup_title">Turn it on</string>
+    <string name="setup_enable_title">1. Enable Leeဘုတ်</string>
+    <string name="setup_enable_body">Android warns you about every keyboard you add. That is normal.</string>
+    <string name="setup_enable">Open keyboard settings</string>
+    <string name="setup_switch_title">2. Make it your keyboard</string>
+    <string name="setup_switch_body">Pick Leeဘုတ် from the list. You can switch back at any time.</string>
+    <string name="setup_switch">Choose keyboard</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_next">Try it</string>
+    <string name="setup_skip">Skip for now</string>
+
+    <!-- 5. Try it, which is also the screen the app opens on afterwards -->
+    <string name="try_title">Try it</string>
+    <string name="try_body">Type something polite. ထမင်းစားမလား is a good start.</string>
+    <string name="setup_try_hint">Type here</string>
+    <string name="try_tips_title">On the keyboard</string>
+    <string name="try_tip_level">The first chip sets how often it swaps.</string>
+    <string name="try_tip_word">The second chip picks the spelling.</string>
+    <string name="try_tip_pause">The two bars pause it.</string>
+    <string name="try_not_set">Leeဘုတ် is not your keyboard right now.</string>
+    <string name="try_finish_setup">Finish setting up</string>
+    <string name="try_done">Done</string>
+    <string name="try_replay">See the intro again</string>
+    <!-- On the keyboard itself -->
+    <string name="level_rude">Rude</string>
+    <string name="level_ruder">Ruder</string>
+    <string name="level_max" translatable="false">လီးဘုတ်</string>
+    <string name="kb_paused">Paused. Typing normally.</string>
+    <string name="kb_undo">undo</string>
+    <string name="kb_king_title" translatable="false">ရိုင်းလှချည်လား</string>
+    <string name="kb_king_note">No correction needed.</string>
+    <string name="kb_streak">Streak ×%1$d</string>
+    <!-- Read out by screen readers -->
+    <string name="kb_shift">Shift</string>
+    <string name="kb_delete">Delete</string>
+    <string name="kb_return">Return</string>
+    <string name="kb_space">Space</string>
+    <string name="kb_pause">Pause swapping</string>
+    <string name="kb_resume">Resume swapping</string>
+    <string name="kb_hide">Hide keyboard</string>
+    <string name="kb_intensity">Intensity: %1$s</string>
+    <string name="kb_word">Word: %1$s</string>
+    <string name="kb_undo_swap">Undo swap: %1$s</string>
+    <string name="kb_king_mode">LeeBoard, king mode</string>
+</resources>

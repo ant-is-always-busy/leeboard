@@ -1,0 +1,8 @@
+# The app reads its dictionary, noun list and model as they are stored, and the trainer's output
+# is compared byte for byte in CI. Line endings must not depend on who checked the files out.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ttf binary
+*.jar binary
+*.png binary
+*.jks binary
