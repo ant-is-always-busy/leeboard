@@ -163,6 +163,7 @@ html[lang="my"] p, html[lang="my"] li, html[lang="my"] dt, html[lang="my"] dd { 
 .top nav a { text-decoration: none; }
 .top nav a:hover { text-decoration: underline wavy var(--red); text-underline-offset: 0.4em; }
 .lang { display: flex; gap: 6px; }
+.lang[hidden] { display: none; }
 .lang button {
   height: 34px; padding: 0 11px; cursor: pointer;
   background: var(--card); color: var(--ink);
@@ -592,7 +593,9 @@ footer a:hover { text-decoration: underline wavy var(--red); text-underline-offs
     <a href="#before" data-k="nav_before">Before you start</a>
     <a href="#get" data-k="nav_get">Get it</a>
   </nav>
-  <div class="lang" role="group" aria-label="Language">
+  <!-- The Burmese version is switched off until its wording is right. Taking `hidden` away
+       brings the switch back, and with it the reader's saved choice. -->
+  <div class="lang" role="group" aria-label="Language" hidden>
     <button type="button" id="lang-en" aria-pressed="true">English</button>
     <button type="button" id="lang-my" aria-pressed="false" class="my">မြန်မာ</button>
   </div>
@@ -1060,9 +1063,10 @@ footer a:hover { text-decoration: underline wavy var(--red); text-underline-offs
   }
   $('lang-en').addEventListener('click', function () { setLang('en'); });
   $('lang-my').addEventListener('click', function () { setLang('my'); });
+  // With the switch hidden there is no way back to English, so a saved choice is not applied.
   var saved = null;
   try { saved = localStorage.getItem('lee-lang'); } catch (e) {}
-  if (saved === 'my') setLang('my');
+  if (saved === 'my' && !document.querySelector('.lang').hidden) setLang('my');
 })();
 </script>
 </body>
