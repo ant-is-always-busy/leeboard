@@ -9,19 +9,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      # 21 and not 17: the test that one delete removes a whole emoji relies on Java knowing
+      # where an emoji ends, which it has only done since 20. Android knows on its own.
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           # The version the shipped model was trained with.
           python-version: "3.14"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       # The shipped model and the engine's parity data must be what the trainer writes from the
       # data in the repository. Training takes well under a minute.
@@ -37,7 +39,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :engine:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: reports

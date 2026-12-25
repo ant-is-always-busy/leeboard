@@ -191,11 +191,11 @@ class KeyboardView(
             // A chip that has just been tapped answers: the dots fill up again one by one, the
             // word turns over to its new spelling.
             val tapped = before != null && !before.paused && moves()
-            toolbar.addView(intensityChip(intensityLabel, intensityLevel, intensityLevels, counts = tapped && before?.level != intensityLevel))
+            toolbar.addView(intensityChip(intensityLabel, intensityLevel, intensityLevels, counts = tapped && before.level != intensityLevel))
             val wordChip = label(word, 15f, ink, bold = true)
             wordChip.contentDescription = strings.getString(R.string.kb_word, word)
             toolbar.addView(asChip(wordChip, 1, 1.5f) { listener.onCycleWord() })
-            if (tapped && before?.word != word) {
+            if (tapped && before.word != word) {
                 wordChip.rotationX = 90f
                 wordChip.animate().rotationX(0f).setDuration(280).setInterpolator(OvershootInterpolator(2f))
             }

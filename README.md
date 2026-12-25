@@ -61,8 +61,9 @@ Open the folder in Android Studio and let it sync, or from a terminal:
 python tagger/train.py --write                  # retrain the noun tagger (Python 3.10+, no packages)
 ```
 
-Gradle needs a JDK 17 or newer. If `java` is not on your path, point `JAVA_HOME` at Android
-Studio's bundled one first, for example `C:\Program Files\Android\Android Studio\jbr`.
+Gradle needs a JDK 21 or newer: 17 builds the app, but fails the test that one delete removes a
+whole emoji. If `java` is not on your path, point `JAVA_HOME` at Android Studio's bundled one
+first, for example `C:\Program Files\Android\Android Studio\jbr`.
 
 On an emulator the on-screen keyboard stays hidden while a hardware keyboard is attached. Turn
 on "Show on-screen keyboard" in the system's physical keyboard settings to see LeeBoard. Then
